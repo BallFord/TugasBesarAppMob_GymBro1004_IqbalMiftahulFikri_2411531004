@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "5523696059",
+    "project_id": "gymbro-1004",
+    "storage_bucket": "gymbro-1004.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:5523696059:android:5201d5750426e13dbcfc9e",
+        "android_client_info": {
+          "package_name": "dev.appmob.iqbal.gymbro_1004"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDQmpMPDG8psS3jtyAC8xCOtmHHU1ObJek"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
