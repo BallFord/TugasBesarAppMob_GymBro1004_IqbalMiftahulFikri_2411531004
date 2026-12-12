@@ -215,6 +215,24 @@ class _ExerciseCard extends StatelessWidget {
                         width: 68,
                         height: 68,
                         fit: BoxFit.cover,
+                        loadingBuilder: (context, child, loadingProgress) {
+                          if (loadingProgress == null) return child;
+                          return Container(
+                            width: 68,
+                            height: 68,
+                            color: const Color(0xFF2C2C2C),
+                            child: const Center(
+                              child: SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Color(0xFFFF6B00),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                         errorBuilder: (_, _, _) => _placeholderImage(),
                       )
                     : _placeholderImage(),
