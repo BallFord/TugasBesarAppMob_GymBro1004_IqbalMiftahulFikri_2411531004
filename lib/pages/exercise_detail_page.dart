@@ -197,17 +197,50 @@ class ExerciseDetailPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (imageUrl.isNotEmpty)
-              ClipRRect(
+            Hero(
+              tag: 'exercise-image-${exercise.id}',
+              child: ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: Image.network(
-                  imageUrl,
-                  width: double.infinity,
-                  height: 220,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                ),
+                child: imageUrl.isNotEmpty
+                    ? Image.network(
+                        imageUrl,
+                        width: double.infinity,
+                        height: 220,
+                        fit: BoxFit.cover,
+                        loadingBuilder: (context, child, loadingProgress) {
+                          if (loadingProgress == null) return child;
+                          return Container(
+                            width: double.infinity,
+                            height: 220,
+                            color: const Color(0xFF1E1E1E),
+                            child: const Center(
+                              child: CircularProgressIndicator(color: Color(0xFFFF6B00)),
+                            ),
+                          );
+                        },
+                        errorBuilder: (_, _, _) => Container(
+                          width: double.infinity,
+                          height: 160,
+                          color: const Color(0xFF1E1E1E),
+                          child: const Icon(
+                            Icons.fitness_center,
+                            size: 48,
+                            color: Color(0xFFFF6B00),
+                          ),
+                        ),
+                      )
+                    : Container(
+                        width: double.infinity,
+                        height: 160,
+                        color: const Color(0xFF1E1E1E),
+                        child: const Icon(
+                          Icons.fitness_center,
+                          size: 48,
+                          color: Color(0xFFFF6B00),
+                        ),
+                      ),
               ),
+            ),
             const SizedBox(height: 16),
             Text(
               exercise.name,

@@ -228,6 +228,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
           final plans = provider.filteredPlans;
           final total = plans.length;
           final done = provider.completedCount;
+          final progressRatio = total > 0 ? done / total : 0.0;
 
           return Column(
             children: [
@@ -259,36 +260,66 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                 ),
               ),
 
-              // Ringkasan Progres
+              // Ringkasan Progres dengan Animasi Progress Bar
               if (total > 0)
                 Container(
                   margin: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: const Color(0xFF1E1E1E),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFF6B00).withValues(alpha: 0.4)),
+                    border: Border.all(
+                      color: const Color(0xFFFF6B00).withValues(alpha: 0.4),
+                    ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Column(
                     children: [
-                      Text(
-                        'Progres (${provider.selectedDay})',
-                        style: const TextStyle(color: Colors.white70, fontSize: 14),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Progres (${provider.selectedDay})',
+                            style: const TextStyle(color: Colors.white70, fontSize: 14),
+                          ),
+                          Text(
+                            '$done / $total Selesai',
+                            style: const TextStyle(
+                              color: Color(0xFFFF6B00),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        '$done / $total Selesai',
-                        style: const TextStyle(
-                          color: Color(0xFFFF6B00),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            return Stack(
+                              children: [
+                                Container(
+                                  height: 8,
+                                  width: constraints.maxWidth,
+                                  color: const Color(0xFF2C2C2C),
+                                ),
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 350),
+                                  curve: Curves.easeOutCubic,
+                                  height: 8,
+                                  width: constraints.maxWidth * progressRatio,
+                                  color: const Color(0xFFFF6B00),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ),
                     ],
                   ),
                 ),
 
-              // Daftar Jadwal Latihan
+              // Daftar Jadwal Latihan (Mendukung Swipe-to-Delete & Animasi Kartu)
               Expanded(
                 child: provider.isLoading
                     ? const Center(
@@ -321,14 +352,59 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                             itemCount: plans.length,
                             itemBuilder: (context, index) {
                               final plan = plans[index];
-                              return Card(
-                                color: const Color(0xFF1E1E1E),
-                                margin: const EdgeInsets.only(bottom: 12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                              return Dismissible(
+                                key: ValueKey(plan.id ?? '${plan.exerciseId}-$index'),
+                                direction: DismissDirection.endToStart,
+                                background: Container(
+                                  margin: const EdgeInsets.only(bottom: 12),
+                                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                                  decoration: BoxDecoration(
+                                    color: Colors.redAccent,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  alignment: Alignment.centerRight,
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'Hapus',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Icon(Icons.delete_outline, color: Colors.white),
+                                    ],
+                                  ),
                                 ),
-                                child: Padding(
+                                onDismissed: (_) async {
+                                  if (plan.id != null) {
+                                    await provider.deleteWorkoutPlan(plan.id!);
+                                    if (!context.mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('${plan.exerciseName} dihapus dari jadwal'),
+                                        backgroundColor: Colors.redAccent,
+                                      ),
+                                    );
+                                  }
+                                },
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 250),
+                                  margin: const EdgeInsets.only(bottom: 12),
                                   padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: plan.isCompleted
+                                        ? const Color(0xFF181818)
+                                        : const Color(0xFF1E1E1E),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: plan.isCompleted
+                                          ? Colors.green.withValues(alpha: 0.4)
+                                          : Colors.transparent,
+                                    ),
+                                  ),
                                   child: Row(
                                     children: [
                                       Checkbox(
