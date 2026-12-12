@@ -3,7 +3,10 @@ import '../models/exercise.dart';
 import '../services/exercise_api_service.dart';
 
 class ExerciseProvider extends ChangeNotifier {
-  final ExerciseApiService _apiService = ExerciseApiService();
+  final ExerciseApiService _apiService;
+
+  ExerciseProvider({ExerciseApiService? apiService})
+      : _apiService = apiService ?? ExerciseApiService();
 
   List<Exercise> _allExercises = [];
   List<Exercise> _filteredExercises = [];
