@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'firestore_sync_service.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -15,10 +16,12 @@ class AuthService {
     required String password,
   }) async {
     try {
-      return await _auth.signInWithEmailAndPassword(
+      final credential = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
+      await FirestoreSyncService.instance.syncUserProfile();
+      return credential;
     } on FirebaseAuthException catch (e) {
       throw Exception(_mapFirebaseError(e.code));
     } catch (e) {
@@ -43,6 +46,7 @@ class AuthService {
         await credential.user?.reload();
       }
 
+      await FirestoreSyncService.instance.syncUserProfile();
       return credential;
     } on FirebaseAuthException catch (e) {
       throw Exception(_mapFirebaseError(e.code));

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/workout_provider.dart';
 import '../services/auth_service.dart';
+import '../services/firestore_sync_service.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -14,6 +15,7 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   final AuthService _authService = AuthService();
+  final FirestoreSyncService _firestoreSync = FirestoreSyncService.instance;
   String _fitnessGoal = 'Hipertrofi (Membangun Otot)';
   int _weeklyTarget = 4;
 
@@ -33,10 +35,26 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _loadPreferences() async {
     await FirebaseAuth.instance.currentUser?.reload();
     final prefs = await SharedPreferences.getInstance();
+    final cloudProfile = await _firestoreSync.fetchUserProfile();
+
+    final goal = prefs.getString('fitness_goal') ??
+        (cloudProfile?['fitnessGoal'] as String?) ??
+        _goalOptions.first;
+    final target = prefs.getInt('weekly_target') ??
+        (cloudProfile?['weeklyTarget'] as int?) ??
+        4;
+
+    await prefs.setString('fitness_goal', goal);
+    await prefs.setInt('weekly_target', target);
+    await _firestoreSync.syncUserProfile(
+      fitnessGoal: goal,
+      weeklyTarget: target,
+    );
+
     if (!mounted) return;
     setState(() {
-      _fitnessGoal = prefs.getString('fitness_goal') ?? _goalOptions.first;
-      _weeklyTarget = prefs.getInt('weekly_target') ?? 4;
+      _fitnessGoal = goal;
+      _weeklyTarget = target;
     });
   }
 
@@ -44,6 +62,11 @@ class _ProfilePageState extends State<ProfilePage> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('fitness_goal', goal);
     await prefs.setInt('weekly_target', target);
+    await _firestoreSync.syncUserProfile(
+      fitnessGoal: goal,
+      weeklyTarget: target,
+    );
+
     if (!mounted) return;
     setState(() {
       _fitnessGoal = goal;
@@ -51,7 +74,7 @@ class _ProfilePageState extends State<ProfilePage> {
     });
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Preferensi latihan berhasil disimpan'),
+        content: Text('Preferensi latihan berhasil disimpan & disinkronkan'),
         backgroundColor: Colors.green,
       ),
     );
@@ -275,7 +298,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
             const SizedBox(height: 16),
 
-            // Kartu Preferensi Target Latihan (SharedPreferences)
+            // Kartu Preferensi Target Latihan (SharedPreferences & Firestore)
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
