@@ -126,8 +126,9 @@ void main() {
       expect(find.text('Barbell Bench Press'), findsOneWidget);
       expect(find.text('Barbell Full Squat'), findsOneWidget);
 
-      // Ketik kata kunci pencarian di TextField
+      // Ketik kata kunci pencarian di TextField dan tunggu jeda debounce 400ms selesai
       await tester.enterText(find.byType(TextField), 'Bench');
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
 
       expect(find.text('Barbell Bench Press'), findsOneWidget);

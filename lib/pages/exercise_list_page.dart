@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/exercise.dart';
@@ -13,6 +14,7 @@ class ExerciseListPage extends StatefulWidget {
 
 class _ExerciseListPageState extends State<ExerciseListPage> {
   final TextEditingController _searchController = TextEditingController();
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -24,8 +26,17 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onSearchChanged(String query, ExerciseProvider provider) {
+    setState(() {});
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      provider.setSearchQuery(query);
+    });
   }
 
   @override
@@ -44,13 +55,13 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
         builder: (context, provider, _) {
           return Column(
             children: [
-              // Kolom Pencarian
+              // Kolom Pencarian dengan Debounce
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: TextField(
                   controller: _searchController,
                   style: const TextStyle(color: Colors.white),
-                  onChanged: provider.setSearchQuery,
+                  onChanged: (value) => _onSearchChanged(value, provider),
                   decoration: InputDecoration(
                     hintText: 'Cari gerakan (contoh: Bench Press, Squat)...',
                     hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
@@ -59,7 +70,9 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
                         ? IconButton(
                             icon: const Icon(Icons.clear, color: Colors.grey),
                             onPressed: () {
+                              _debounce?.cancel();
                               _searchController.clear();
+                              setState(() {});
                               provider.setSearchQuery('');
                             },
                           )
@@ -105,7 +118,7 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
 
               const SizedBox(height: 8),
 
-              // Daftar Gerakan Latihan
+              // Daftar Gerakan Latihan Responsif (LayoutBuilder)
               Expanded(
                 child: _buildBody(provider),
               ),
@@ -165,12 +178,36 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
     return RefreshIndicator(
       color: const Color(0xFFFF6B00),
       onRefresh: provider.refreshExercises,
-      child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        itemCount: provider.exercises.length,
-        itemBuilder: (context, index) {
-          final exercise = provider.exercises[index];
-          return _ExerciseCard(exercise: exercise);
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWideScreen = constraints.maxWidth >= 600;
+
+          if (isWideScreen) {
+            return GridView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                mainAxisExtent: 116,
+              ),
+              itemCount: provider.exercises.length,
+              itemBuilder: (context, index) {
+                return _ExerciseCard(
+                  exercise: provider.exercises[index],
+                  margin: EdgeInsets.zero,
+                );
+              },
+            );
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            itemCount: provider.exercises.length,
+            itemBuilder: (context, index) {
+              return _ExerciseCard(exercise: provider.exercises[index]);
+            },
+          );
         },
       ),
     );
@@ -179,8 +216,12 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
 
 class _ExerciseCard extends StatelessWidget {
   final Exercise exercise;
+  final EdgeInsetsGeometry margin;
 
-  const _ExerciseCard({required this.exercise});
+  const _ExerciseCard({
+    required this.exercise,
+    this.margin = const EdgeInsets.only(bottom: 12),
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -191,7 +232,7 @@ class _ExerciseCard extends StatelessWidget {
 
     return Card(
       color: const Color(0xFF1E1E1E),
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: margin,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -244,6 +285,7 @@ class _ExerciseCard extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       exercise.name,
