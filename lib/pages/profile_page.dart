@@ -82,7 +82,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   const SizedBox(height: 6),
                   DropdownButtonFormField<String>(
-                    value: _goalOptions.contains(tempGoal)
+                    initialValue: _goalOptions.contains(tempGoal)
                         ? tempGoal
                         : _goalOptions.first,
                     dropdownColor: const Color(0xFF2C2C2C),

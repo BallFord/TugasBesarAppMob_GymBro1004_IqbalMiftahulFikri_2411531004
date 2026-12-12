@@ -60,7 +60,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                     ),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
-                      value: days.contains(selectedDay) ? selectedDay : 'Senin',
+                      initialValue: days.contains(selectedDay) ? selectedDay : 'Senin',
                       dropdownColor: const Color(0xFF2C2C2C),
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
@@ -238,7 +238,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   scrollDirection: Axis.horizontal,
                   itemCount: WorkoutProvider.daysList.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final day = WorkoutProvider.daysList[index];
                     final isSelected = provider.selectedDay == day;
@@ -267,7 +267,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                   decoration: BoxDecoration(
                     color: const Color(0xFF1E1E1E),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFF6B00).withOpacity(0.4)),
+                    border: Border.all(color: const Color(0xFFFF6B00).withValues(alpha: 0.4)),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -82,7 +82,7 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     scrollDirection: Axis.horizontal,
                     itemCount: provider.availableMuscles.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       final muscle = provider.availableMuscles[index];
                       final isSelected = provider.selectedMuscle == muscle;
@@ -215,7 +215,7 @@ class _ExerciseCard extends StatelessWidget {
                         width: 68,
                         height: 68,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _placeholderImage(),
+                        errorBuilder: (_, _, _) => _placeholderImage(),
                       )
                     : _placeholderImage(),
               ),

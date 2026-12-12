@@ -50,7 +50,7 @@ class ExerciseDetailPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
-                      value: selectedDay,
+                      initialValue: selectedDay,
                       dropdownColor: const Color(0xFF2C2C2C),
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
@@ -205,7 +205,7 @@ class ExerciseDetailPage extends StatelessWidget {
                   width: double.infinity,
                   height: 220,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
               ),
             const SizedBox(height: 16),
