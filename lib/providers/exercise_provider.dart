@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/exercise.dart';
 import '../services/exercise_api_service.dart';
 
+/// State Management (Provider) untuk Katalog Gerakan Latihan dari REST API.
+/// Menggunakan Dependency Injection pada constructor agar mudah diuji dengan Fake Service saat Unit Test.
 class ExerciseProvider extends ChangeNotifier {
   final ExerciseApiService _apiService;
 
@@ -22,6 +24,7 @@ class ExerciseProvider extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   String get selectedMuscle => _selectedMuscle;
 
+  /// Menghasilkan daftar kategori otot utama dari data API
   List<String> get availableMuscles {
     final muscles = <String>{'Semua'};
     for (final ex in _allExercises) {
@@ -32,8 +35,9 @@ class ExerciseProvider extends ChangeNotifier {
     return muscles.toList();
   }
 
-  // Mengambil data gerakan dari API
+  /// Mengambil daftar gerakan latihan dari REST API (dengan caching di memori)
   Future<void> loadExercises() async {
+    // Mencegah pemanggilan API berulang jika data sudah dimuat
     if (_allExercises.isNotEmpty) return;
 
     _isLoading = true;
@@ -51,27 +55,27 @@ class ExerciseProvider extends ChangeNotifier {
     }
   }
 
-  // Memuat ulang data secara paksa
+  /// Memuat ulang data dari API secara paksa (fitur Pull-to-Refresh)
   Future<void> refreshExercises() async {
     _allExercises = [];
     await loadExercises();
   }
 
-  // Mengubah kata kunci pencarian
+  /// Memperbarui kata kunci pencarian dan menjalankan filter
   void setSearchQuery(String query) {
     _searchQuery = query;
     _applyFilters();
     notifyListeners();
   }
 
-  // Mengubah filter otot utama
+  /// Memperbarui filter kategori otot dan menjalankan filter
   void setSelectedMuscle(String muscle) {
     _selectedMuscle = muscle;
     _applyFilters();
     notifyListeners();
   }
 
-  // Menerapkan pencarian dan filter sekaligus
+  /// Logika penyaringan gabungan antara kata kunci pencarian dan kategori otot
   void _applyFilters() {
     _filteredExercises = _allExercises.where((exercise) {
       final matchesSearch = exercise.name

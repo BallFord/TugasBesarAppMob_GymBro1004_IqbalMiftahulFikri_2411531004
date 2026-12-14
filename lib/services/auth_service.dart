@@ -1,16 +1,18 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'firestore_sync_service.dart';
 
+/// Service untuk mengelola autentikasi pengguna menggunakan Firebase Authentication
+/// (Login, Register, Logout, dan pemantauan status sesi pengguna).
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // Mendapatkan user yang sedang login saat ini
+  /// Mengambil objek User yang sedang aktif saat ini (null jika belum login)
   User? get currentUser => _auth.currentUser;
 
-  // Stream untuk memantau perubahan status autentikasi
+  /// Stream reaktif untuk memantau perubahan status login/logout secara otomatis
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  // Fungsi Login dengan Email dan Password
+  /// Proses Login menggunakan Email dan Password
   Future<UserCredential> login({
     required String email,
     required String password,
@@ -20,16 +22,18 @@ class AuthService {
         email: email.trim(),
         password: password,
       );
+      // Sinkronkan profil pengguna ke Cloud Firestore setelah berhasil login
       await FirestoreSyncService.instance.syncUserProfile();
       return credential;
     } on FirebaseAuthException catch (e) {
+      // Ubah kode error Firebase menjadi pesan Bahasa Indonesia 
       throw Exception(_mapFirebaseError(e.code));
     } catch (e) {
       throw Exception('Gagal melakukan login. Silakan coba lagi.');
     }
   }
 
-  // Fungsi Registrasi akun baru
+  /// Proses Register sekaligus menyimpan nama tampilan
   Future<UserCredential> register({
     required String email,
     required String password,
@@ -41,11 +45,13 @@ class AuthService {
         password: password,
       );
 
+      // Simpan nama panggilan pengguna ke profil Firebase Auth
       if (displayName != null && displayName.trim().isNotEmpty) {
         await credential.user?.updateDisplayName(displayName.trim());
         await credential.user?.reload();
       }
 
+      // Buat dokumen profil awal pengguna di Cloud Firestore
       await FirestoreSyncService.instance.syncUserProfile();
       return credential;
     } on FirebaseAuthException catch (e) {
@@ -55,12 +61,12 @@ class AuthService {
     }
   }
 
-  // Fungsi Logout
+  /// Logout
   Future<void> logout() async {
     await _auth.signOut();
   }
 
-  // Mengubah kode error Firebase menjadi pesan bahasa Indonesia
+  /// Kode error bawaan FirebaseAuth ke pesan Bahasa Indonesia
   String _mapFirebaseError(String code) {
     switch (code) {
       case 'user-not-found':

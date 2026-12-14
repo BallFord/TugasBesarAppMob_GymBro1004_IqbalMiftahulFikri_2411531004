@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../models/workout_plan.dart';
 import '../providers/workout_provider.dart';
 
+/// Halaman Jadwal Latihan Saya (Tab 2) - Fitur CRUD Lengkap.
+/// Menampilkan filter hari, bar progres teranimasi (AnimatedContainer), serta kartu latihan dengan fitur checklist, Edit BottomSheet, dan Swipe-to-Delete.
 class WorkoutPlanPage extends StatefulWidget {
   const WorkoutPlanPage({super.key});
 
@@ -19,6 +21,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
     });
   }
 
+  /// Menampilkan ModalBottomSheet untuk mengedit hari, set, repetisi, beban, atau catatan jadwal
   void _showEditSheet(BuildContext context, WorkoutPlan plan) {
     String selectedDay = plan.dayOfWeek;
     final setsController = TextEditingController(text: plan.sets.toString());
@@ -153,6 +156,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
     );
   }
 
+  /// Menampilkan dialog konfirmasi penghapusan jadwal saat tombol ikon hapus ditekan
   void _confirmDelete(BuildContext context, WorkoutPlan plan) {
     showDialog(
       context: context,
@@ -232,7 +236,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
 
           return Column(
             children: [
-              // Filter Hari
+              // Filter horizontal berdasarkan hari (Semua, Senin - Minggu)
               SizedBox(
                 height: 54,
                 child: ListView.separated(
@@ -260,7 +264,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                 ),
               ),
 
-              // Ringkasan Progres dengan Animasi Progress Bar
+              // Kartu Ringkasan Progres dengan AnimatedContainer Progress Bar
               if (total > 0)
                 Container(
                   margin: const EdgeInsets.fromLTRB(16, 4, 16, 10),
@@ -303,6 +307,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                                   width: constraints.maxWidth,
                                   color: const Color(0xFF2C2C2C),
                                 ),
+                                // Lebar progress bar berubah halus menggunakan animasi implisit
                                 AnimatedContainer(
                                   duration: const Duration(milliseconds: 350),
                                   curve: Curves.easeOutCubic,
@@ -319,7 +324,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                   ),
                 ),
 
-              // Daftar Jadwal Latihan (Mendukung Swipe-to-Delete & Animasi Kartu)
+              // Daftar Jadwal Latihan dengan fitur Swipe-to-Delete
               Expanded(
                 child: provider.isLoading
                     ? const Center(
@@ -390,6 +395,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                                     );
                                   }
                                 },
+                                // Kartu item dengan transisi warna & border saat status selesai diubah
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 250),
                                   margin: const EdgeInsets.only(bottom: 12),

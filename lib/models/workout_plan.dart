@@ -1,13 +1,15 @@
+/// Model data untuk Jadwal Latihan Pengguna (CRUD SQLite & Cloud Firestore).
+/// Menyimpan detail target set, repetisi, beban (kg), hari latihan, catatan, dan status selesai.
 class WorkoutPlan {
   final int? id;
   final String exerciseId;
   final String exerciseName;
   final String primaryMuscle;
   final String imageUrl;
-  final String dayOfWeek; 
+  final String dayOfWeek;
   final int sets;
   final int reps;
-  final double weight; 
+  final double weight;
   final String notes;
   final bool isCompleted;
   final String createdAt;
@@ -27,7 +29,8 @@ class WorkoutPlan {
     required this.createdAt,
   });
 
-  // Konversi dari Map (hasil query SQLite) ke objek WorkoutPlan
+  /// Konversi dari Map (hasil query SQLite atau dokumen Firestore) ke objek WorkoutPlan.
+  /// SQLite menyimpan boolean sebagai INTEGER (1 = true, 0 = false).
   factory WorkoutPlan.fromMap(Map<String, dynamic> map) {
     return WorkoutPlan(
       id: map['id'] as int?,
@@ -45,7 +48,7 @@ class WorkoutPlan {
     );
   }
 
-  // Konversi dari objek WorkoutPlan ke Map (untuk disimpan ke SQLite)
+  /// Konversi dari objek WorkoutPlan ke Map (untuk disimpan ke SQLite & Cloud Firestore)
   Map<String, dynamic> toMap() {
     return {
       if (id != null) 'id': id,
@@ -63,7 +66,7 @@ class WorkoutPlan {
     };
   }
 
-  // Helper untuk membuat salinan objek saat ada perubahan (edit set/reps/status)
+  /// Membuat salinan objek WorkoutPlan dengan sebagian atribut yang diperbarui
   WorkoutPlan copyWith({
     int? id,
     String? exerciseId,

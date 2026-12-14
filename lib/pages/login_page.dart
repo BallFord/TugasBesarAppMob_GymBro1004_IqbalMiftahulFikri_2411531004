@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'register_page.dart';
 
+/// Halaman Login menggunakan Firebase Authentication.
+/// Dilengkapi validasi Form, toggle visibilitas password, dan indikator loading.
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -25,6 +27,8 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  /// Memvalidasi form dan memanggil AuthService.login().
+  /// Jika berhasil, StreamBuilder di main.dart otomatis mengarahkan ke MainNavigationPage.
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -64,6 +68,7 @@ class _LoginPageState extends State<LoginPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Logo GymBro1004
                   Center(
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(18),
@@ -92,6 +97,7 @@ class _LoginPageState extends State<LoginPage> {
                     style: TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                   const SizedBox(height: 36),
+                  // Input Email dengan validator
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -118,6 +124,7 @@ class _LoginPageState extends State<LoginPage> {
                     },
                   ),
                   const SizedBox(height: 16),
+                  // Input Password dengan tombol tampil/sembunyikan kata sandi
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
@@ -153,6 +160,7 @@ class _LoginPageState extends State<LoginPage> {
                     },
                   ),
                   const SizedBox(height: 24),
+                  // Tombol Submit Login
                   SizedBox(
                     height: 50,
                     child: ElevatedButton(
@@ -180,6 +188,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  // Navigasi ke halaman Registrasi akun baru
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

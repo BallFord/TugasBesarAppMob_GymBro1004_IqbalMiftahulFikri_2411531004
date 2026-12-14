@@ -5,6 +5,7 @@ import 'exercise_list_page.dart';
 import 'profile_page.dart';
 import 'workout_plan_page.dart';
 
+/// Kerangka navigasi utama berbasis BottomNavigationBar dengan 3 tab: 0: Katalog Latihan, 1: Jadwal Saya, 2: Profil & Target.
 class MainNavigationPage extends StatefulWidget {
   const MainNavigationPage({super.key});
 
@@ -24,6 +25,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
   @override
   void initState() {
     super.initState();
+    // Memuat data jadwal latihan dari SQLite & Firestore segera setelah halaman utama siap
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<WorkoutProvider>().loadWorkoutPlans();
     });
@@ -32,6 +34,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // IndexedStack menjaga state dan posisi scroll tiap tab tetap tersimpan saat berpindah tab
       body: IndexedStack(
         index: _currentIndex,
         children: _pages,

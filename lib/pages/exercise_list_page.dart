@@ -5,6 +5,8 @@ import '../models/exercise.dart';
 import '../providers/exercise_provider.dart';
 import 'exercise_detail_page.dart';
 
+/// Halaman Katalog Latihan (Tab 1).
+/// Mengimplementasikan optimasi pencarian Debounce (Timer 400ms) dan tata letak responsif adaptif menggunakan LayoutBuilder.
 class ExerciseListPage extends StatefulWidget {
   const ExerciseListPage({super.key});
 
@@ -14,11 +16,12 @@ class ExerciseListPage extends StatefulWidget {
 
 class _ExerciseListPageState extends State<ExerciseListPage> {
   final TextEditingController _searchController = TextEditingController();
-  Timer? _debounce;
+  Timer? _debounce; // Timer untuk menunda eksekusi pencarian saat pengguna mengetik cepat
 
   @override
   void initState() {
     super.initState();
+    // Memuat data API setelah frame pertama selesai dirender agar tidak memblokir build awal
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ExerciseProvider>().loadExercises();
     });
@@ -26,11 +29,14 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
 
   @override
   void dispose() {
+    // Membatalkan timer dan membersihkan controller untuk mencegah memory leak
     _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
+  /// Handler input pencarian dengan Debounce 400 milidetik
+  /// Filter baru dijalankan setelah user berhenti mengetik selama 0,4 detik
   void _onSearchChanged(String query, ExerciseProvider provider) {
     setState(() {});
     _debounce?.cancel();
@@ -55,7 +61,7 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
         builder: (context, provider, _) {
           return Column(
             children: [
-              // Kolom Pencarian dengan Debounce
+              // Kolom Pencarian dengan fitur Debounce
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: TextField(
@@ -70,6 +76,7 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
                         ? IconButton(
                             icon: const Icon(Icons.clear, color: Colors.grey),
                             onPressed: () {
+                              // Tombol hapus langsung mereset pencarian tanpa menunggu debounce
                               _debounce?.cancel();
                               _searchController.clear();
                               setState(() {});
@@ -87,7 +94,7 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
                 ),
               ),
 
-              // Filter Otot Utama
+              // Filter horizontal berdasarkan kelompok otot utama
               if (provider.availableMuscles.length > 1)
                 SizedBox(
                   height: 44,
@@ -118,7 +125,7 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
 
               const SizedBox(height: 8),
 
-              // Daftar Gerakan Latihan Responsif (LayoutBuilder)
+              // Daftar gerakan latihan (menangani state Loading, Error, Empty, & Data)
               Expanded(
                 child: _buildBody(provider),
               ),
@@ -129,13 +136,16 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
     );
   }
 
+  /// Membangun tampilan berdasarkan state dari ExerciseProvider
   Widget _buildBody(ExerciseProvider provider) {
+    // 1. State Loading saat mengambil data dari internet
     if (provider.isLoading) {
       return const Center(
         child: CircularProgressIndicator(color: Color(0xFFFF6B00)),
       );
     }
 
+    // 2. State Error saat gagal terhubung ke API (dilengkapi tombol Coba Lagi)
     if (provider.errorMessage != null) {
       return Center(
         child: Padding(
@@ -166,6 +176,7 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
       );
     }
 
+    // 3. State Empty saat hasil pencarian tidak ditemukan
     if (provider.exercises.isEmpty) {
       return const Center(
         child: Text(
@@ -175,11 +186,13 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
       );
     }
 
+    // 4. State Data Berhasil Dimuat + LayoutBuilder Responsif
     return RefreshIndicator(
       color: const Color(0xFFFF6B00),
       onRefresh: provider.refreshExercises,
       child: LayoutBuilder(
         builder: (context, constraints) {
+          // Breakpoint 600px: layar lebar/landscape memakai Grid 2 kolom, portrait memakai List 1 kolom
           final isWideScreen = constraints.maxWidth >= 600;
 
           if (isWideScreen) {
@@ -214,6 +227,7 @@ class _ExerciseListPageState extends State<ExerciseListPage> {
   }
 }
 
+/// Widget kartu item gerakan latihan dengan animasi transisi Hero pada gambar
 class _ExerciseCard extends StatelessWidget {
   final Exercise exercise;
   final EdgeInsetsGeometry margin;
@@ -237,6 +251,7 @@ class _ExerciseCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () {
+          // Navigasi ke halaman detail dengan mengirim objek Exercise
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -248,6 +263,7 @@ class _ExerciseCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
+              // Animasi Hero menghubungkan thumbnail kartu dengan gambar di halaman detail
               Hero(
                 tag: 'exercise-image-${exercise.id}',
                 child: ClipRRect(

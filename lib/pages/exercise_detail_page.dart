@@ -4,11 +4,14 @@ import '../models/exercise.dart';
 import '../models/workout_plan.dart';
 import '../providers/workout_provider.dart';
 
+/// Halaman Detail Gerakan Latihan.
+/// Menampilkan gambar demonstrasi dengan animasi transisi Hero, informasi otot & alat, langkah pelaksanaan bernomor, serta tombol untuk menambahkan gerakan ke jadwal latihan.
 class ExerciseDetailPage extends StatelessWidget {
   final Exercise exercise;
 
   const ExerciseDetailPage({super.key, required this.exercise});
 
+  /// Menampilkan ModalBottomSheet berisi form input hari, set, repetisi, beban, dan catatan
   void _showAddToPlanSheet(BuildContext context) {
     String selectedDay = 'Senin';
     final setsController = TextEditingController(text: '3');
@@ -20,7 +23,7 @@ class ExerciseDetailPage extends StatelessWidget {
 
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
+      isScrollControlled: true, // Agar sheet terangkat otomatis saat keyboard muncul
       backgroundColor: const Color(0xFF1E1E1E),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -49,6 +52,7 @@ class ExerciseDetailPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
+                    // Dropdown pemilihan hari latihan
                     DropdownButtonFormField<String>(
                       initialValue: selectedDay,
                       dropdownColor: const Color(0xFF2C2C2C),
@@ -71,6 +75,7 @@ class ExerciseDetailPage extends StatelessWidget {
                       },
                     ),
                     const SizedBox(height: 12),
+                    // Input angka Set, Repetisi, dan Beban (kg)
                     Row(
                       children: [
                         Expanded(
@@ -87,6 +92,7 @@ class ExerciseDetailPage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 12),
+                    // Input catatan tambahan opsional
                     TextField(
                       controller: notesController,
                       style: const TextStyle(color: Colors.white),
@@ -102,6 +108,7 @@ class ExerciseDetailPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 18),
+                    // Tombol simpan jadwal ke SQLite & Cloud Firestore via WorkoutProvider
                     SizedBox(
                       height: 48,
                       child: ElevatedButton(
@@ -156,6 +163,7 @@ class ExerciseDetailPage extends StatelessWidget {
     );
   }
 
+  /// Helper pembuat kolom input numerik untuk Set, Repetisi, dan Beban
   static Widget _numberField(
     TextEditingController controller,
     String label, {
@@ -197,6 +205,7 @@ class ExerciseDetailPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Animasi Hero dengan tag identik dengan halaman Katalog Latihan
             Hero(
               tag: 'exercise-image-${exercise.id}',
               child: ClipRRect(
@@ -251,6 +260,7 @@ class ExerciseDetailPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
+            // Chip informasi otot utama, tingkat kesulitan, dan peralatan
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -270,6 +280,7 @@ class ExerciseDetailPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
+            // Daftar langkah instruksi gerakan latihan
             if (exercise.instructions.isEmpty)
               const Text(
                 'Tidak ada instruksi tertulis untuk gerakan ini.',
@@ -313,6 +324,7 @@ class ExerciseDetailPage extends StatelessWidget {
           ],
         ),
       ),
+      // Tombol aksi utama di bagian bawah layar untuk membuka sheet tambah jadwal
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),

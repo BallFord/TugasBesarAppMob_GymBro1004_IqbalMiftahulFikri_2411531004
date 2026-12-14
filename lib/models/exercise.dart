@@ -1,3 +1,4 @@
+/// Model data untuk merepresentasikan satu item gerakan latihan dari REST API (free-exercise-db). Dilengkapi factory deserialisasi JSON dan getter pembantu.
 class Exercise {
   final String id;
   final String name;
@@ -11,6 +12,7 @@ class Exercise {
   final List<String> instructions;
   final List<String> images;
 
+  /// Base URL repositori gambar gerakan latihan untuk menggabungkan path relatif dari JSON
   static const String _imageBaseUrl =
       'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 
@@ -28,7 +30,9 @@ class Exercise {
     this.images = const [],
   });
 
+  /// Factory constructor untuk mengonversi Map JSON dari REST API menjadi objek Exercise
   factory Exercise.fromJson(Map<String, dynamic> json) {
+    // Helper untuk memastikan field bertipe List dikonversi menjadi List<String>
     List<String> parseStringList(dynamic value) {
       if (value is List) {
         return value.map((e) => e.toString()).toList();
@@ -51,6 +55,7 @@ class Exercise {
     );
   }
 
+  /// Mengubah daftar path relatif gambar menjadi URL lengkap yang siap dimuat Image.network
   List<String> get imageUrls {
     return images
         .where((img) => img.trim().isNotEmpty)
@@ -61,16 +66,19 @@ class Exercise {
         .toList();
   }
 
+  /// Mengambil URL gambar utama pertama (null jika tidak memiliki gambar)
   String? get primaryImageUrl {
     final urls = imageUrls;
     return urls.isNotEmpty ? urls.first : null;
   }
 
+  /// Format label otot utama yang dipisahkan koma untuk ditampilkan di UI
   String get primaryMuscleLabel {
     if (primaryMuscles.isEmpty) return 'General';
     return primaryMuscles.join(', ');
   }
 
+  /// Format label peralatan latihan (default 'Body Only' jika tanpa alat)
   String get equipmentLabel {
     if (equipment == null || equipment!.trim().isEmpty) {
       return 'Body Only';

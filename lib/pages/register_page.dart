@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 
+/// Halaman Register menggunakan Firebase Authentication.
+/// Menyimpan nama panggilan (displayName) sekaligus mencatat dokumen awal di Firestore.
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
 
@@ -26,6 +28,7 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
+  /// Memvalidasi form registrasi dan mendaftarkan akun ke Firebase Auth & Firestore.
   Future<void> _handleRegister() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -38,6 +41,7 @@ class _RegisterPageState extends State<RegisterPage> {
         displayName: _nameController.text,
       );
       if (!mounted) return;
+      // Tutup halaman Register agar StreamBuilder menampilkan MainNavigationPage
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
@@ -86,6 +90,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     style: TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                   const SizedBox(height: 28),
+                  // Input Nama Panggilan
                   TextFormField(
                     controller: _nameController,
                     style: const TextStyle(color: Colors.white),
@@ -108,6 +113,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     },
                   ),
                   const SizedBox(height: 16),
+                  // Input Email
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -134,6 +140,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     },
                   ),
                   const SizedBox(height: 16),
+                  // Input Password minimal 6 karakter
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
@@ -169,6 +176,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     },
                   ),
                   const SizedBox(height: 24),
+                  // Tombol Submit Daftar
                   SizedBox(
                     height: 50,
                     child: ElevatedButton(

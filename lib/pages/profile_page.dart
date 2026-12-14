@@ -6,6 +6,8 @@ import '../providers/workout_provider.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_sync_service.dart';
 
+/// Halaman Profil & Target Fitness (Tab 3).
+/// Menggabungkan penyimpanan lokal SharedPreferences (key-value) dan Cloud Firestore untuk menyimpan preferensi tujuan latihan serta tombol keluar akun.
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
@@ -32,6 +34,7 @@ class _ProfilePageState extends State<ProfilePage> {
     _loadPreferences();
   }
 
+  /// Memuat preferensi target latihan dari SharedPreferences (lokal) dan memulihkan dari Cloud Firestore jika data lokal belum tersedia
   Future<void> _loadPreferences() async {
     await FirebaseAuth.instance.currentUser?.reload();
     final prefs = await SharedPreferences.getInstance();
@@ -58,6 +61,7 @@ class _ProfilePageState extends State<ProfilePage> {
     });
   }
 
+  /// Menyimpan perubahan target latihan ke SharedPreferences dan Cloud Firestore
   Future<void> _savePreferences(String goal, int target) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('fitness_goal', goal);
@@ -80,6 +84,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  /// Menampilkan dialog ubah fokus tujuan dan frekuensi latihan per minggu
   void _showEditPreferencesDialog() {
     String tempGoal = _fitnessGoal;
     int tempTarget = _weeklyTarget;
@@ -167,6 +172,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  /// Menampilkan konfirmasi sebelum keluar dari akun
   Future<void> _confirmLogout() async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -218,7 +224,7 @@ class _ProfilePageState extends State<ProfilePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Kartu Info Akun
+            // Kartu Informasi Akun dari Firebase Auth
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -266,7 +272,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
             const SizedBox(height: 16),
 
-            // Ringkasan Statistik Jadwal
+            // Ringkasan Statistik Jadwal secara reaktif menggunakan Consumer<WorkoutProvider>
             Consumer<WorkoutProvider>(
               builder: (context, workoutProvider, _) {
                 final totalPlans = workoutProvider.allPlans.length;
