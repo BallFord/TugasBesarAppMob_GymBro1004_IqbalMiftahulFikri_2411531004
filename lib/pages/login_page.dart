@@ -134,6 +134,9 @@ class _LoginPageState extends State<LoginPage> {
                       labelStyle: const TextStyle(color: Colors.grey),
                       prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFFFF6B00)),
                       suffixIcon: IconButton(
+                        tooltip: _obscurePassword
+                            ? 'Tampilkan Password'
+                            : 'Sembunyikan Password',
                         icon: Icon(
                           _obscurePassword ? Icons.visibility_off : Icons.visibility,
                           color: Colors.grey,

@@ -457,10 +457,12 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                                         ),
                                       ),
                                       IconButton(
+                                        tooltip: 'Edit',
                                         icon: const Icon(Icons.edit_outlined, color: Colors.white70),
                                         onPressed: () => _showEditSheet(context, plan),
                                       ),
                                       IconButton(
+                                        tooltip: 'Hapus',
                                         icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
                                         onPressed: () => _confirmDelete(context, plan),
                                       ),
